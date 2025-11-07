@@ -1,0 +1,100 @@
+# Doxyfile configuration for Bank Accounts Transfer Program
+
+PROJECT_NAME           = "Bank Accounts Transfer Program"
+PROJECT_NUMBER         = @PROJECT_VERSION@
+PROJECT_BRIEF          = "Multi-threaded bank accounts transfer program demonstrating concurrent programming"
+
+OUTPUT_DIRECTORY       = @CMAKE_CURRENT_BINARY_DIR@/doc
+CREATE_SUBDIRS         = NO
+
+INPUT                  = @CMAKE_SOURCE_DIR@
+FILE_PATTERNS          = *.c *.h *.md
+RECURSIVE              = YES
+
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = YES
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FILE_EXTENSION    = .html
+
+GENERATE_LATEX         = NO
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+
+CLASS_DIAGRAMS         = YES
+HAVE_DOT               = NO
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = NO
+
+SEARCHENGINE           = YES
+
+JAVADOC_AUTOBRIEF      = YES
+MULTILINE_CPP_IS_BRIEF = YES
+
+TAB_SIZE               = 4
+
+OPTIMIZE_OUTPUT_FOR_C  = YES
+
+TYPEDEF_HIDES_STRUCT   = YES
+
+BUILTIN_STL_SUPPORT    = NO
+
+DISTRIBUTE_GROUP_DOC   = YES
+
+SUBGROUPING            = YES
+
+ALPHABETICAL_INDEX     = YES
+
+COLS_IN_ALPHA_INDEX    = 5
+
+IGNORE_PREFIX          = 
+
+GENERATE_TREEVIEW      = YES
+
+USE_MDFILE_AS_MAINPAGE = README.md
+
+MARKDOWN_SUPPORT       = YES
+
+AUTOLINK_SUPPORT       = YES
+
+IDL_PROPERTY_SUPPORT   = YES
+
+INLINE_GROUPED_CLASSES = NO
+INLINE_SIMPLE_STRUCTS  = YES
+
+SORT_MEMBER_DOCS       = YES
+SORT_BRIEF_DOCS        = NO
+SORT_MEMBERS_CTORS_1ST = YES
+SORT_GROUP_NAMES       = NO
+SORT_BY_SCOPE_NAME     = NO
+
+STRICT_PROTO_MATCHING  = NO
+
+GENERATE_TODOLIST      = YES
+GENERATE_TESTLIST      = YES
+GENERATE_BUGLIST       = YES
+GENERATE_DEPRECATEDLIST= YES
+
+MAX_INITIALIZER_LINES  = 30
+
+SHOW_FILES             = YES
+SHOW_NAMESPACES        = YES
+
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+
+INPUT_ENCODING         = UTF-8
+
+FILE_VERSION_FILTER    = 
+
+LAYOUT_FILE            = 
+
+CITE_BIB_FILES         = 

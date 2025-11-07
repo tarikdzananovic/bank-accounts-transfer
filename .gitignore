@@ -1,0 +1,76 @@
+# Compiled executables
+bank_transfer
+bank_transfer.exe
+bank_transfer_debug
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# Build directories
+build/
+bin/
+obj/
+
+# Test directories and temporary files
+tests/
+*.tmp
+*_output.txt
+*_input.tmp
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+build/Makefile
+CTestTestfile.cmake
+install_manifest.txt
+
+# Visual Studio files
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Doxygen output
+doc/
+html/
+latex/
+
+# Temporary files
+*.tmp
+*.temp
+temp_input.txt
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Log files
+*.log
+
+# Core dumps
+core
+core.*
+
+# Backup files
+*.bak
+*.backup
+*~
