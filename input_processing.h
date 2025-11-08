@@ -2,8 +2,6 @@
  * @file input_processing.h
  * @brief Input validation and reading functions
  * @details Provides safe input reading functions with retry logic and validation
- *
- * @date 2025-11-07
  */
 
 #ifndef INPUT_PROCESSING_H

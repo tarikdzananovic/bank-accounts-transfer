@@ -20,6 +20,8 @@ A multi-threaded C program demonstrating concurrent programming with two threads
 ├── input_processing.c       # Input validation implementation
 ├── CMakeLists.txt          # CMake build configuration
 ├── Makefile                # Alternative Makefile build
+├── setup_env.ps1           # PowerShell environment setup script
+├── setup_env.bat           # Batch environment setup script
 ├── run_tests.bat           # Comprehensive test suite (all scenarios)
 ├── tests/                  # Test output directory (auto-cleaned)
 └── README.md               # This documentation
@@ -32,9 +34,58 @@ A multi-threaded C program demonstrating concurrent programming with two threads
 - **Windows**: MSYS2/MinGW-w64 for pthread support
 - **Build Tools**: CMake 3.10+ (recommended) or Make
 
+### Environment Setup for New Terminals
+
+If you get "command not found" errors for `gcc`, `cmake`, or `mingw32-make`, you need to add MSYS2 to your PATH:
+
+#### Option 1: Temporary (Current Session Only)
+```powershell
+$env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+```
+
+#### Option 2: Permanent (Recommended)
+1. **Add to User PATH**: Press `Win + R`, type `sysdm.cpl`, go to **Advanced** → **Environment Variables**
+2. **Edit User PATH**: Add `C:\msys64\mingw64\bin` to your PATH variable
+3. **Restart VS Code/Terminal** for changes to take effect
+
+#### Option 3: PowerShell Profile (Automatic)
+Add to your PowerShell profile (`$PROFILE`):
+```powershell
+$env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+```
+
+#### Verify Setup
+```powershell
+gcc --version        # Should show GCC version
+cmake --version      # Should show CMake version  
+mingw32-make --version  # Should show GNU Make version
+```
+
 ## Quick Start
 
-### Build and Run
+### 1. Setup Environment (First Time Only)
+
+#### Option A: Using Setup Script (Recommended)
+```powershell
+# Run the setup script (sets PATH for current session)
+.\setup_env.ps1
+
+# Or use batch version
+.\setup_env.bat
+```
+
+#### Option B: Manual Setup  
+```powershell
+# Add MSYS2 to PATH for current session
+$env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+
+# Verify tools are available
+gcc --version
+cmake --version
+mingw32-make --version
+```
+
+### 2. Build and Run
 ```bash
 # Using CMake (recommended)
 mkdir build && cd build
@@ -49,9 +100,10 @@ mingw32-make
 
 # Using GCC directly  
 gcc -std=c99 -Wall -Wextra -O3 -o bank_transfer.exe main.c input_processing.c -lpthread
+.\bank_transfer.exe
 ```
 
-### Test Everything
+### 3. Test Everything
 ```bash
 # Using the test script
 .\run_tests.bat
@@ -307,8 +359,27 @@ Thread N Transfer Cycle:
 
 ## Troubleshooting
 
+### Environment Issues
+1. **"'gcc' is not recognized"** or **"'cmake' is not recognized"**:
+   - **Quick Fix**: Run `$env:PATH = "C:\msys64\mingw64\bin;$env:PATH"` in PowerShell
+   - **Permanent Fix**: Add `C:\msys64\mingw64\bin` to your Windows PATH environment variable
+   - **Verify**: Run `gcc --version` and `cmake --version`
+
+2. **MSYS2 not installed**:
+   - Download from: https://www.msys2.org/
+   - Install to default location: `C:\msys64`
+   - After installation, install build tools:
+     ```bash
+     pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-make
+     ```
+
 ### Common Build Issues
 1. **"pthread.h not found"**: Install MSYS2/MinGW-w64 and use GCC compiler
 2. **CMake using wrong compiler**: Specify GCC explicitly: `-DCMAKE_C_COMPILER=gcc`
 3. **Make commands not working**: Use `mingw32-make` instead of `make` on Windows
+
+### Runtime Issues
+4. **Program doesn't run**: Make sure to build with pthread support (`-lpthread` flag)
+5. **Input validation fails**: Check that input values are within expected ranges
+6. **Threads not working**: Verify pthread library is properly linked
 

@@ -77,7 +77,11 @@ TERMINATION_REASON g_termination_reason = TERM_RUNNING;
  */
 static long long get_current_time_ms() {
     struct timeval tv;
-    gettimeofday(&tv, NULL);
+    if (gettimeofday(&tv, NULL) != 0) {
+        // Log error but continue with system time as fallback
+        fprintf(stderr, "Warning: gettimeofday failed, using time() fallback\n");
+        return (long long)time(NULL) * 1000; // Less precise but functional
+    }
     return (long long)(tv.tv_sec) * 1000 + (long long)(tv.tv_usec) / 1000;
 }
 
@@ -100,41 +104,41 @@ static void* transfer_thread(void* arg) {
     THREAD_PARAMS* params = (THREAD_PARAMS*)arg;
     long long last_transfer_time = get_current_time_ms();
 
-    while (g_program_running) {
+    while (true) {
+        pthread_mutex_lock(&g_account_mutex);
+
+        // Check termination first, inside the mutex
+        if (!g_program_running) {
+            pthread_mutex_unlock(&g_account_mutex);
+            break;
+        }
+
         // Check if it's time for transfer
         long long current_time = get_current_time_ms();
         if (current_time - last_transfer_time >= params->period_ms) {
-            pthread_mutex_lock(&g_account_mutex);
-
-            // Check both conditions simultaneously as per specification
+            // Check conditions atomically
             bool deadline_reached = is_deadline_reached();
             bool insufficient_funds = (params->source->balance < params->amount);
-            if (insufficient_funds) {
-                // Insufficient funds - this takes priority per specification
-                // "If both conditions occur simultaneously, report insufficient funds as the
-                // reason"
-                if (g_termination_reason == TERM_RUNNING) {
-                    g_termination_reason = (*params->source_account_num == 1)
-                                               ? TERM_INSUFFICIENT_ACCOUNT_1
-                                               : TERM_INSUFFICIENT_ACCOUNT_2;
-                }
+
+            if (insufficient_funds && g_termination_reason == TERM_RUNNING) {
+                // Set termination reason atomically
+                g_termination_reason = (*params->source_account_num == 1)
+                                           ? TERM_INSUFFICIENT_ACCOUNT_1
+                                           : TERM_INSUFFICIENT_ACCOUNT_2;
                 g_program_running = false;
                 pthread_mutex_unlock(&g_account_mutex);
                 break;
-            } else if (deadline_reached) {
-                // Deadline reached and no insufficient funds
-                if (g_termination_reason == TERM_RUNNING) {
-                    g_termination_reason = TERM_DEADLINE_REACHED;
-                }
+            } else if (deadline_reached && g_termination_reason == TERM_RUNNING) {
+                g_termination_reason = TERM_DEADLINE_REACHED;
                 g_program_running = false;
                 pthread_mutex_unlock(&g_account_mutex);
                 break;
-            } else {
-                // Sufficient funds and deadline not reached - perform transfer                //
-                // Sufficient funds and deadline not reached - perform transfer
+            } else if (!insufficient_funds && !deadline_reached) {
+                // Perform transfer
                 params->source->balance -= params->amount;
                 params->dest->balance += params->amount;
-                params->source->transfer_count++;  // Log successful transfer
+                params->source->transfer_count++;
+
                 pthread_mutex_lock(&g_output_mutex);
                 printf(
                     "Transfer: Account %d -> Account %d, Amount: %.2f, New Account %d balance: "
@@ -148,11 +152,9 @@ static void* transfer_thread(void* arg) {
 
                 last_transfer_time = current_time;
             }
-
-            pthread_mutex_unlock(&g_account_mutex);
         }
 
-        // Small sleep to prevent busy waiting
+        pthread_mutex_unlock(&g_account_mutex);
         usleep(1000);  // 1ms
     }
     return NULL;
@@ -216,18 +218,21 @@ int main() {
     printf("Initial Account 1 balance: $%.2f\n", account1.balance);
     printf("Initial Account 2 balance: $%.2f\n", account2.balance);
     printf("Deadline: %d seconds\n\n", g_deadline_seconds);
-
+    
     // Create threads
     pthread_t thread1, thread2;
-
     if (pthread_create(&thread1, NULL, transfer_thread, &thread1_params) != 0) {
-        printf("Failed to create thread 1\n");
+        fprintf(stderr, "Error: Failed to create thread 1. Program terminating.\n");
         return 1;
     }
 
     if (pthread_create(&thread2, NULL, transfer_thread, &thread2_params) != 0) {
-        printf("Failed to create thread 2\n");
-        pthread_cancel(thread1);
+        fprintf(stderr, "Error: Failed to create thread 2. Program terminating.\n");
+        // Signal first thread to stop and wait for it
+        pthread_mutex_lock(&g_account_mutex);
+        g_program_running = false;
+        pthread_mutex_unlock(&g_account_mutex);
+        pthread_join(thread1, NULL);
         return 1;
     }
 
